@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>System Design Roadmap — Varun Manik</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@400;600;700;800&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0e1a;
+  --bg2: #111827;
+  --bg3: #1a2235;
+  --bg4: #222d42;
+  --border: rgba(99,120,180,0.18);
+  --border2: rgba(99,120,180,0.32);
+  --text: #e2e8f7;
+  --text2: #8a9ab8;
+  --text3: #556080;
+  --accent: #4f9eff;
+  --accent2: #7c3aed;
+  --orange: #f97316;
+  --green: #22c55e;
+  --red: #ef4444;
+  --yellow: #eab308;
+  --cyan: #06b6d4;
+  --mono: 'JetBrains Mono', monospace;
+  --head: 'Syne', sans-serif;
+  --body: 'Inter', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--body);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+/* GRID BG */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(79,158,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(79,158,255,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* GLOW ORB */
+body::after {
+  content: '';
+  position: fixed;
+  top: -200px;
+  right: -200px;
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, rgba(79,158,255,0.07) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 24px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ── HEADER ── */
+header {
+  border-bottom: 1px solid var(--border);
+  background: rgba(10,14,26,0.8);
+  backdrop-filter: blur(12px);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 0;
+  gap: 16px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo-icon {
+  width: 36px;
+  height: 36px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.logo-text {
+  font-family: var(--head);
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--text);
+}
+
+.logo-sub {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text3);
+  margin-top: 1px;
+}
+
+.header-stats {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+
+.stat-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-family: var(--mono);
+  color: var(--text2);
+}
+
+.stat-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%,100%{opacity:1} 50%{opacity:0.4}
+}
+
+/* ── HERO ── */
+.hero {
+  padding: 56px 0 40px;
+  text-align: center;
+}
+
+.hero-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--accent);
+  border: 1px solid rgba(79,158,255,0.25);
+  padding: 4px 12px;
+  border-radius: 100px;
+  margin-bottom: 20px;
+  background: rgba(79,158,255,0.06);
+}
+
+.hero-title {
+  font-family: var(--head);
+  font-size: clamp(32px, 5vw, 52px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin-bottom: 14px;
+}
+
+.hero-title span {
+  background: linear-gradient(135deg, var(--accent), var(--cyan));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-sub {
+  font-size: 15px;
+  color: var(--text2);
+  max-width: 520px;
+  margin: 0 auto 32px;
+}
+
+/* Progress overview */
+.progress-overview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin-bottom: 40px;
+}
+
+.prog-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  text-align: left;
+}
+
+.prog-card-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  margin-bottom: 8px;
+}
+
+.prog-card-pct {
+  font-family: var(--head);
+  font-size: 28px;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.prog-bar-thin {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--bg4);
+  overflow: hidden;
+}
+
+.prog-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width .4s ease;
+}
+
+/* ── TABS ── */
+.tabs-wrap {
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 32px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs-wrap::-webkit-scrollbar { display: none; }
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding-bottom: 0;
+  width: max-content;
+  min-width: 100%;
+}
+
+.tab-btn {
+  padding: 10px 20px;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text3);
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  transition: all .2s;
+  white-space: nowrap;
+}
+
+.tab-btn:hover { color: var(--text2); }
+
+.tab-btn.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+/* ── PHASE ── */
+.phase { margin-bottom: 36px; }
+
+.phase-hdr {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.phase-num {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 100px;
+  letter-spacing: .06em;
+}
+
+.phase-title {
+  font-family: var(--head);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.phase-line {
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ── CARDS ── */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 10px;
+}
+
+.topic-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+  user-select: none;
+}
+
+.topic-card:hover {
+  border-color: var(--border2);
+  background: var(--bg3);
+}
+
+.topic-card.done {
+  border-color: rgba(34,197,94,0.3);
+  background: rgba(34,197,94,0.04);
+}
+
+.card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.card-name {
+  font-family: var(--head);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.3;
+}
+
+.card-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.badge {
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+  letter-spacing: .04em;
+}
+
+.badge-blue   { background: rgba(79,158,255,0.12); color: #7cb9ff; }
+.badge-orange { background: rgba(249,115,22,0.12);  color: #fb923c; }
+.badge-red    { background: rgba(239,68,68,0.12);   color: #f87171; }
+.badge-green  { background: rgba(34,197,94,0.12);   color: #4ade80; }
+.badge-cyan   { background: rgba(6,182,212,0.12);   color: #22d3ee; }
+.badge-purple { background: rgba(124,58,237,0.12);  color: #a78bfa; }
+
+.check-circle {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border2);
+  flex-shrink: 0;
+  transition: all .2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.topic-card.done .check-circle {
+  background: var(--green);
+  border-color: var(--green);
+}
+
+.check-circle::after {
+  content: '';
+  display: none;
+  width: 5px;
+  height: 8px;
+  border: 2px solid #fff;
+  border-top: none;
+  border-left: none;
+  transform: rotate(45deg) translate(-1px,-1px);
+}
+
+.topic-card.done .check-circle::after { display: block; }
+
+.card-desc {
+  font-size: 12px;
+  color: var(--text2);
+  line-height: 1.5;
+}
+
+/* ── SECTION DIVIDER ── */
+.sdiv {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 28px 0 16px;
+}
+.sdiv::after { content:''; flex:1; height:1px; background:var(--border); }
+
+/* ── INTERVIEW ── */
+.framework-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+  margin-bottom: 28px;
+}
+
+.fw-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.fw-time {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+
+.fw-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.interview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+
+.icard {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  transition: border-color .15s;
+}
+
+.icard:hover { border-color: var(--border2); }
+
+.icard-q {
+  font-family: var(--head);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 10px;
+  cursor: pointer;
+  text-decoration: none;
+  display: block;
+  transition: color .15s;
+}
+
+.icard-q:hover { color: var(--cyan); }
+
+.icard-pts { list-style: none; }
+
+.icard-pts li {
+  font-size: 12px;
+  color: var(--text2);
+  padding: 3px 0;
+  display: flex;
+  gap: 6px;
+  line-height: 1.4;
+}
+
+.icard-pts li::before {
+  content: '›';
+  color: var(--text3);
+  flex-shrink: 0;
+  font-family: var(--mono);
+}
+
+/* ── LATENCY NUMBERS ── */
+.numbers-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 6px;
+}
+
+.num-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+
+.num-key {
+  font-size: 12px;
+  color: var(--text2);
+}
+
+.num-val {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--cyan);
+}
+
+/* ── RESOURCES ── */
+.res-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.res-box {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+}
+
+.res-box-title {
+  font-family: var(--head);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.res-item {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.res-item:last-child { border-bottom: none; }
+
+.res-item-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+
+.res-tag {
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.res-name {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+  line-height: 1.3;
+}
+
+.res-desc {
+  font-size: 11px;
+  color: var(--text3);
+  padding-left: 0;
+}
+
+/* ── FOOTER ── */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 24px 0;
+  margin-top: 60px;
+  text-align: center;
+}
+
+.footer-text {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text3);
+}
+
+.footer-text a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 3px; }
+
+/* ── RESPONSIVE ── */
+@media(max-width:600px) {
+  .header-stats { display: none; }
+  .hero { padding: 36px 0 28px; }
+}
+
+/* Fade-in animation */
+.tab-panel { animation: fadeIn .2s ease; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:none} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-icon">SD</div>
+        <div>
+          <div class="logo-text">System Design</div>
+          <div class="logo-sub">varunmanik.github.io</div>
+        </div>
+      </div>
+      <div class="header-stats">
+        <div class="stat-pill"><span class="stat-dot"></span>HLD Progress: <span id="hdr-hld">0%</span></div>
+        <div class="stat-pill" style="color:var(--text2)">LLD: <span id="hdr-lld">0%</span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="container">
+
+    <div class="hero">
+      <div class="hero-tag">
+        <svg width="8" height="8" viewBox="0 0 8 8"><circle cx="4" cy="4" r="4" fill="#4f9eff"/></svg>
+        CS Student Roadmap · Summer 2026 Prep
+      </div>
+      <h1 class="hero-title">Master <span>System Design</span><br>for Tech Interviews</h1>
+      <p class="hero-sub">A structured track covering HLD &amp; LLD — from fundamentals to FAANG-level case studies. Track your progress and stay consistent.</p>
+
+      <div class="progress-overview">
+        <div class="prog-card">
+          <div class="prog-card-label">HLD Topics</div>
+          <div class="prog-card-pct" id="ov-hld-pct" style="color:var(--accent)">0%</div>
+          <div class="prog-bar-thin"><div class="prog-bar-fill" id="ov-hld-bar" style="width:0%;background:var(--accent)"></div></div>
+        </div>
+        <div class="prog-card">
+          <div class="prog-card-label">LLD Topics</div>
+          <div class="prog-card-pct" id="ov-lld-pct" style="color:var(--cyan)">0%</div>
+          <div class="prog-bar-thin"><div class="prog-bar-fill" id="ov-lld-bar" style="width:0%;background:var(--cyan)"></div></div>
+        </div>
+        <div class="prog-card">
+          <div class="prog-card-label">Total Done</div>
+          <div class="prog-card-pct" id="ov-total" style="color:var(--green)">0</div>
+          <div class="prog-bar-thin"><div class="prog-bar-fill" id="ov-total-bar" style="width:0%;background:var(--green)"></div></div>
+        </div>
+        <div class="prog-card">
+          <div class="prog-card-label">Est. Time Left</div>
+          <div class="prog-card-pct" id="ov-time" style="color:var(--orange)">8w</div>
+          <div class="prog-bar-thin"><div class="prog-bar-fill" id="ov-time-bar" style="width:100%;background:var(--orange)"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs-wrap">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="showTab('hld',this)">// High Level Design</button>
+        <button class="tab-btn" onclick="showTab('lld',this)">// Low Level Design</button>
+        <button class="tab-btn" onclick="showTab('interview',this)">// Interview Prep</button>
+        <button class="tab-btn" onclick="showTab('resources',this)">// Resources</button>
+      </div>
+    </div>
+
+    <!-- HLD TAB -->
+    <div id="tab-hld" class="tab-panel">
+      <div id="hld-phases"></div>
+    </div>
+
+    <!-- LLD TAB -->
+    <div id="tab-lld" class="tab-panel" style="display:none">
+      <div id="lld-phases"></div>
+    </div>
+
+    <!-- INTERVIEW TAB -->
+    <div id="tab-interview" class="tab-panel" style="display:none">
+
+      <div class="sdiv">HLD — 45-minute interview framework</div>
+      <div class="framework-grid">
+        <div class="fw-card"><div class="fw-time">0–2 min</div><div class="fw-label">Clarify requirements</div></div>
+        <div class="fw-card"><div class="fw-time">2–5 min</div><div class="fw-label">Estimate scale</div></div>
+        <div class="fw-card"><div class="fw-time">5–8 min</div><div class="fw-label">API design</div></div>
+        <div class="fw-card"><div class="fw-time">8–12 min</div><div class="fw-label">Data model</div></div>
+        <div class="fw-card"><div class="fw-time">12–25 min</div><div class="fw-label">High-level diagram</div></div>
+        <div class="fw-card"><div class="fw-time">25–38 min</div><div class="fw-label">Deep dive 1–2 components</div></div>
+        <div class="fw-card"><div class="fw-time">38–45 min</div><div class="fw-label">Trade-offs &amp; bottlenecks</div></div>
+      </div>
+
+      <div class="sdiv">Classic HLD problems</div>
+      <div class="interview-grid" id="hld-problems"></div>
+
+      <div class="sdiv">Classic LLD problems</div>
+      <div class="interview-grid" id="lld-problems"></div>
+
+      <div class="sdiv">Numbers every engineer should know</div>
+      <div class="numbers-grid">
+        <div class="num-row"><span class="num-key">L1 cache hit</span><span class="num-val">~1 ns</span></div>
+        <div class="num-row"><span class="num-key">L2 cache hit</span><span class="num-val">~10 ns</span></div>
+        <div class="num-row"><span class="num-key">Mutex lock</span><span class="num-val">~25 ns</span></div>
+        <div class="num-row"><span class="num-key">RAM read</span><span class="num-val">~100 ns</span></div>
+        <div class="num-row"><span class="num-key">SSD random read</span><span class="num-val">~0.1 ms</span></div>
+        <div class="num-row"><span class="num-key">HDD seek</span><span class="num-val">~10 ms</span></div>
+        <div class="num-row"><span class="num-key">RTT same datacenter</span><span class="num-val">~0.5 ms</span></div>
+        <div class="num-row"><span class="num-key">RTT US coast-to-coast</span><span class="num-val">~40 ms</span></div>
+        <div class="num-row"><span class="num-key">RTT US → Europe</span><span class="num-val">~80 ms</span></div>
+        <div class="num-row"><span class="num-key">1 GB network transfer</span><span class="num-val">~10 ms</span></div>
+        <div class="num-row"><span class="num-key">TCP handshake</span><span class="num-val">1 RTT</span></div>
+        <div class="num-row"><span class="num-key">DNS lookup</span><span class="num-val">~50 ms</span></div>
+        <div class="num-row"><span class="num-key">Packet MTU size</span><span class="num-val">~1.5 KB</span></div>
+        <div class="num-row"><span class="num-key">99% SLA downtime</span><span class="num-val">3.65 d/yr</span></div>
+        <div class="num-row"><span class="num-key">99.9% SLA downtime</span><span class="num-val">8.76 h/yr</span></div>
+        <div class="num-row"><span class="num-key">99.99% SLA downtime</span><span class="num-val">52.6 min/yr</span></div>
+      </div>
+
+      <div class="sdiv">Back-of-envelope estimation cheatsheet</div>
+      <div class="numbers-grid">
+        <div class="num-row"><span class="num-key">1M users × 1 req/day</span><span class="num-val">~12 RPS</span></div>
+        <div class="num-row"><span class="num-key">1M users × 10 req/day</span><span class="num-val">~116 RPS</span></div>
+        <div class="num-row"><span class="num-key">100M DAU × 10 req/day</span><span class="num-val">~11.6K RPS</span></div>
+        <div class="num-row"><span class="num-key">Tweet text (140 chars)</span><span class="num-val">~280 B</span></div>
+        <div class="num-row"><span class="num-key">1M rows × 1 KB</span><span class="num-val">~1 GB</span></div>
+        <div class="num-row"><span class="num-key">1B rows × 1 KB</span><span class="num-val">~1 TB</span></div>
+        <div class="num-row"><span class="num-key">1 photo (compressed)</span><span class="num-val">~300 KB</span></div>
+        <div class="num-row"><span class="num-key">1 min HD video</span><span class="num-val">~50 MB</span></div>
+      </div>
+    </div>
+
+    <!-- RESOURCES TAB -->
+    <div id="tab-resources" class="tab-panel" style="display:none">
+      <div class="res-grid">
+        <div class="res-box">
+          <div class="res-box-title">📚 Essential Books</div>
+          <div class="res-item">
+            <div class="res-item-top"><span class="res-tag badge-red">MUST</span><span class="res-name">Designing Data-Intensive Apps</span></div>
+            <div class="res-desc">Kleppmann — the HLD bible. Read cover to cover.</div>
+          </div>
+          <div class="res-item">
+            <div class="res-item-top"><span class="res-tag badge-red">MUST</span><span class="res-name">System Design Interview vol 1 &amp; 2</span></div>
+            <div class="res-desc">Alex Xu — interview-focused, very practical.</div>
+          </div>
+          <div class="res-item">
+            <div class="res-item-top"><span class="res-tag badge-orange">LLD</span><span class="res-name">Clean Code — Robert C. Martin</span></div>
+            <div class="res-desc">Foundation for writing maintainable OOP code.</div>
+          </div>
+          <div class="res-item">
+            <div class="res-item-top"><span class="res-tag badge-orange">LLD</span><span class="res-name">Head First Design Patterns</span></div>
+            <div class="res-desc">All 23 GoF patterns explained visually.</div>
+          </div>
+          <div class="res-item">
+            <div class="res-item-top"><span class="res-tag badge-orange">LLD</span><span class="res-name">Refactoring — Martin Fowler</span></div>
+            <div class="res-desc">Practical guide to improving code structure.</div>
+          </div>
+        </div>
+
+        <div class="res-box">
+          <div class="res-box-title">🎥 Online Courses &amp; Channels</div>
+          <div class="res-item">
+            <div class="res-item-top"><span class="res-tag badge-green">FREE</span><span class="res-name">ByteByteGo (YouTube)</span></div>
+            <div class="res-desc">Alex Xu's visual HLD breakdowns — excellent quality.</div>
+          </div>
+          <div class="res-item">
+            <div class="res-item-top"><span class="res-tag badge-green">FREE</span><span class="res-name">Arpit Bhayani (YouTube)</span></div>
+            <div class="res-desc">Deep technical dives on real-world system internals.</div>
+          </div>
+          <div class="res-item">
+            <div class="res-item-top"><span class="res-tag badge-green">FREE</span><span class="res-name">Refactoring.Guru</span></div>
+            <div class="res-desc">Best online resource for all 23 GoF patterns.</div>
+          </div>
+          <div class="res-item">
+            <div class="res-item-top"><span class="res-tag badge-blue">COURSE</span><span class="res-name">Grokking System Design (Educative)</span></div>
+            <div class="res-desc">Most structured HLD course — worth every penny.</div>
+          </div>
+          <div class="res-item">
+            <div class="res-item-top"><span class="res-tag badge-blue">COURSE</span><span class="res-name">NeetCode System Design</span></div>
+            <div class="res-desc">Concise, interview-oriented. Great for revision.</div>
+          </div>
+        </div>
+
+        <div class="res-box">
+          <div class="res-box-title">💻 Practice Platforms</div>
+          <div class="res-item">
+            <div class="res-item-top"><span class="res-tag badge-green">FREE</span><span class="res-name">github.com/donnemartin/system-design-primer</span></div>
+            <div class="res-desc">Best free HLD resource with 200K+ stars. Read this.</div>
+          </div>
+          <div class="res-item">
+            <div class="res-item-top"><span class="res-tag badge-green">FREE</span><span class="res-name">LeetCode Design tag</span></div>
+            <div class="res-desc">LLD problems — filter by Design, medium+.</div>
+          </div>
+          <div class="res-item">
+            <div class="res-item-top"><span class="res-tag badge-green">FREE</span><span class="res-name">Excalidraw / draw.io</span></div>
+            <div class="res-desc">Whiteboard tools to practice HLD diagrams.</div>
+          </div>
+          <div class="res-item">
+            <div class="res-item-top"><span class="res-tag badge-green">FREE</span><span class="res-name">Pramp / Interviewing.io</span></div>
+            <div class="res-desc">Free mock system design interviews with peers.</div>
+          </div>
+          <div class="res-item">
+            <div class="res-item-top"><span class="res-tag badge-blue">PAID</span><span class="res-name">InterviewBit System Design</span></div>
+            <div class="res-desc">Structured problem sets — great for beginners.</div>
+          </div>
+        </div>
+
+        <div class="res-box">
+          <div class="res-box-title">📄 Papers &amp; Engineering Blogs</div>
+          <div class="res-item">
+            <div class="res-item-top"><span class="res-tag badge-purple">PAPER</span><span class="res-name">Google Bigtable (2006)</span></div>
+            <div class="res-desc">Foundational wide-column storage paper.</div>
+          </div>
+          <div class="res-item">
+            <div class="res-item-top"><span class="res-tag badge-purple">PAPER</span><span class="res-name">Amazon Dynamo (2007)</span></div>
+            <div class="res-desc">Consistent hashing &amp; eventual consistency in practice.</div>
+          </div>
+          <div class="res-item">
+            <div class="res-item-top"><span class="res-tag badge-purple">PAPER</span><span class="res-name">Facebook TAO (2013)</span></div>
+            <div class="res-desc">Social graph storage &amp; caching at scale.</div>
+          </div>
+          <div class="res-item">
+            <div class="res-item-top"><span class="res-tag badge-cyan">BLOG</span><span class="res-name">Uber Engineering Blog</span></div>
+            <div class="res-desc">Real-world HLD — geo systems, dispatch, payments.</div>
+          </div>
+          <div class="res-item">
+            <div class="res-item-top"><span class="res-tag badge-cyan">BLOG</span><span class="res-name">Netflix Tech Blog</span></div>
+            <div class="res-desc">Streaming infra, chaos engineering, CDN.</div>
+          </div>
+          <div class="res-item">
+            <div class="res-item-top"><span class="res-tag badge-cyan">BLOG</span><span class="res-name">AWS Architecture Blog</span></div>
+            <div class="res-desc">Cloud patterns, well-architected framework.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer>
+  <div class="container">
+    <div class="footer-text">
+      Built by <a href="https://github.com/VarunManik">Varun Manik</a> · MS CS @ CSULB · AWS Solutions Architect ·
+      <a href="https://github.com/VarunManik/system-design-roadmap">View on GitHub</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+const HLD = [
+  { phase:'Phase 1', label:'Foundations', color:'badge-blue',
+    topics:[
+      {t:'Scalability basics',tag:'Theory',tc:'badge-blue',d:'Vertical vs horizontal scaling, stateless servers, load distribution'},
+      {t:'Client–server model',tag:'Infra',tc:'badge-blue',d:'HTTP, TCP/IP, DNS resolution, how a request travels the internet'},
+      {t:'Databases 101',tag:'Core',tc:'badge-orange',d:'SQL vs NoSQL, ACID properties, CAP theorem, consistency models'},
+      {t:'Caching fundamentals',tag:'Core',tc:'badge-orange',d:'Cache-aside, write-through, eviction policies, Redis vs Memcached'},
+      {t:'Load balancing',tag:'Core',tc:'badge-orange',d:'Round-robin, least connections, L4 vs L7, sticky sessions, health checks'},
+    ]
+  },
+  { phase:'Phase 2', label:'Core Concepts', color:'badge-orange',
+    topics:[
+      {t:'Message queues',tag:'Async',tc:'badge-red',d:'Kafka, RabbitMQ, pub/sub patterns, at-least-once delivery, idempotency'},
+      {t:'Consistent hashing',tag:'Algo',tc:'badge-green',d:'Virtual nodes, ring topology, data replication across partitions'},
+      {t:'Database sharding',tag:'Scale',tc:'badge-red',d:'Horizontal partitioning, shard keys, cross-shard queries, hotspots'},
+      {t:'Replication strategies',tag:'Scale',tc:'badge-red',d:'Leader-follower, multi-leader, quorum reads/writes, replication lag'},
+      {t:'API design',tag:'Design',tc:'badge-blue',d:'REST, gRPC, GraphQL, rate limiting, versioning, idempotency keys'},
+      {t:'CDN & Edge caching',tag:'Infra',tc:'badge-orange',d:'Edge servers, cache invalidation, push vs pull CDN, TTL strategies'},
+      {t:'SQL indexes & tuning',tag:'DB',tc:'badge-green',d:'B-tree indexes, composite indexes, EXPLAIN plans, N+1 query problem'},
+    ]
+  },
+  { phase:'Phase 3', label:'Advanced Patterns', color:'badge-red',
+    topics:[
+      {t:'Distributed consensus',tag:'Advanced',tc:'badge-red',d:'Raft, Paxos, leader election, split-brain scenarios, Zookeeper'},
+      {t:'Event sourcing & CQRS',tag:'Pattern',tc:'badge-red',d:'Append-only event log, event replay, separate read/write models'},
+      {t:'Service mesh & microservices',tag:'Arch',tc:'badge-orange',d:'Sidecar proxies, circuit breakers, service discovery, Istio'},
+      {t:'Real-time systems',tag:'Async',tc:'badge-blue',d:'WebSockets, SSE, long-polling, MQTT for IoT, real-time fan-out'},
+      {t:'Geo-distributed systems',tag:'Advanced',tc:'badge-red',d:'Multi-region latency, cross-region replication, data residency laws'},
+      {t:'Observability & SRE',tag:'Ops',tc:'badge-green',d:'Distributed tracing (Jaeger), metrics (Prometheus), structured logs, SLOs'},
+    ]
+  },
+  { phase:'Phase 4', label:'Design Case Studies', color:'badge-green',
+    topics:[
+      {t:'Design a URL shortener',tag:'Easy',tc:'badge-green',d:'Key generation (Base62), caching, analytics, redirect strategies'},
+      {t:'Design Twitter feed',tag:'Medium',tc:'badge-orange',d:'Fan-out on write vs read, timeline generation, celebrity problem'},
+      {t:'Design WhatsApp',tag:'Medium',tc:'badge-orange',d:'Real-time messaging, delivery receipts, group chats, E2E encryption'},
+      {t:'Design YouTube',tag:'Hard',tc:'badge-red',d:'Video upload pipeline, transcoding, adaptive streaming, recommendation'},
+      {t:'Design Uber/Lyft',tag:'Hard',tc:'badge-red',d:'Geospatial indexing, QuadTree, driver matching, trip state machine'},
+      {t:'Design a rate limiter',tag:'Medium',tc:'badge-orange',d:'Token bucket, sliding window, distributed enforcement via Redis'},
+      {t:'Design Google Drive',tag:'Hard',tc:'badge-red',d:'Block deduplication, chunked uploads, conflict resolution, quotas'},
+      {t:'Design Notification Service',tag:'Medium',tc:'badge-orange',d:'Fan-out at scale, push/pull, priority queues, retry with backoff'},
+    ]
+  },
+];
+
+const LLD = [
+  { phase:'Phase 1', label:'OOP & Design Fundamentals', color:'badge-blue',
+    topics:[
+      {t:'SOLID principles',tag:'Must',tc:'badge-red',d:'SRP, OCP, LSP, ISP, DIP — with code examples and anti-patterns'},
+      {t:'OOP deep dive',tag:'Core',tc:'badge-blue',d:'Inheritance vs composition, polymorphism, encapsulation, abstraction'},
+      {t:'UML class diagrams',tag:'Tool',tc:'badge-orange',d:'Classes, interfaces, associations, aggregation, composition notation'},
+      {t:'GRASP principles',tag:'Core',tc:'badge-blue',d:'Creator, Controller, High Cohesion, Low Coupling, Pure Fabrication'},
+      {t:'Interface vs abstract class',tag:'Core',tc:'badge-blue',d:'When to use each, IS-A vs HAS-A, Java/Python trade-offs'},
+    ]
+  },
+  { phase:'Phase 2', label:'Design Patterns', color:'badge-orange',
+    topics:[
+      {t:'Creational patterns',tag:'GoF',tc:'badge-green',d:'Singleton, Factory, Abstract Factory, Builder, Prototype — when to use each'},
+      {t:'Structural patterns',tag:'GoF',tc:'badge-green',d:'Adapter, Bridge, Composite, Decorator, Facade, Proxy, Flyweight'},
+      {t:'Behavioral patterns',tag:'GoF',tc:'badge-green',d:'Strategy, Observer, Command, State, Iterator, Template, Chain of Resp'},
+      {t:'Concurrency patterns',tag:'Advanced',tc:'badge-red',d:'Thread pool, Producer-consumer, Read-write lock, Active object'},
+      {t:'Repository & DAO pattern',tag:'Arch',tc:'badge-orange',d:'Decoupling persistence from business logic, testability with mocks'},
+      {t:'Dependency injection',tag:'Arch',tc:'badge-orange',d:'IoC containers, DI frameworks, constructor vs setter injection'},
+    ]
+  },
+  { phase:'Phase 3', label:'Practice Problems', color:'badge-red',
+    topics:[
+      {t:'Parking lot system',tag:'Classic',tc:'badge-blue',d:'Vehicle hierarchy, spot types, pricing strategy, thread-safe reservation'},
+      {t:'Library management',tag:'Classic',tc:'badge-blue',d:'Book catalog, member management, loan tracking, fine calculation'},
+      {t:'Chess / board game',tag:'Medium',tc:'badge-orange',d:'Piece hierarchy, board state, move validation, game loop, undo (Command)'},
+      {t:'Elevator system',tag:'Medium',tc:'badge-orange',d:'SCAN scheduling, multi-lift coordination, floor queue, state machine'},
+      {t:'Hotel reservation',tag:'Medium',tc:'badge-orange',d:'Room types, availability calendar, pricing engine, booking workflow'},
+      {t:'Splitwise clone',tag:'Hard',tc:'badge-red',d:'Split strategies (equal/exact/%), debt simplification graph, settlement'},
+      {t:'Snake and Ladders',tag:'Easy',tc:'badge-green',d:'Board, players, dice, special cells, game state transitions'},
+      {t:'ATM machine',tag:'Medium',tc:'badge-orange',d:'Card auth, account access, state machine (idle→PIN→menu→dispense)'},
+    ]
+  },
+];
+
+const HLD_PROBLEMS = [
+  {q:'Design URL shortener', pts:['Unique key generation (Base62)','Redirect with 301/302','Analytics & click tracking','Cache hot URLs in Redis','DB: relational vs KV store']},
+  {q:'Design Twitter feed', pts:['Fan-out on write vs read','Timeline generation strategy','Tweet storage with sharding','Pub/sub for real-time updates','CDN for media delivery']},
+  {q:'Design WhatsApp', pts:['WebSocket for real-time','Message persistence strategy','Delivery receipts (2 ticks)','End-to-end encryption model','Group messaging fan-out']},
+  {q:'Design Uber/Lyft', pts:['Geospatial indexing (QuadTree)','Driver location update cadence','Matching service algorithm','Surge pricing logic','Trip state machine']},
+  {q:'Design YouTube', pts:['Video upload & transcoding pipeline','CDN & adaptive bitrate streaming','Recommendation engine overview','Comment and like system','Search indexing strategy']},
+  {q:'Design Rate Limiter', pts:['Token bucket vs leaky bucket','Sliding window log/counter','Distributed rate limiting','Redis for shared state','429 response headers']},
+  {q:'Design Notification Service', pts:['Fan-out at scale','Push vs pull tradeoffs','Priority queues by channel','Retry with exponential backoff','At-least-once delivery guarantee']},
+  {q:'Design Google Drive', pts:['Block-level deduplication','Resumable chunked uploads','Conflict resolution (OT/CRDT)','Version history storage','Quota management per user']},
+];
+
+const LLD_PROBLEMS = [
+  {q:'Design Parking Lot', pts:['Vehicle & spot type hierarchy','Strategy pattern for fee calculation','Observer for availability updates','State machine per parking spot','Thread-safe concurrent reservations']},
+  {q:'Design Chess / Board Game', pts:['Board, Piece, Move class hierarchy','Command pattern for move history (undo)','Factory method for piece creation','Validate & execute move pipeline','Observer for check/checkmate detection']},
+  {q:'Design Library Management', pts:['Book, Member, Loan entity model','Strategy for fine calculation','Search by title / author / ISBN','Reservation queue with priority','Singleton pattern for catalog']},
+  {q:'Design Elevator System', pts:['SCAN/LOOK scheduling algorithm','Multiple elevator coordination','Request queue per floor','State machine per elevator cab','Observer pattern for floor arrival events']},
+  {q:'Design Splitwise', pts:['Expense, Group, Settlement entities','Strategy for equal/exact/% splits','Graph-based debt simplification','Transaction history log','Notification on settlement']},
+  {q:'Design ATM Machine', pts:['Card, Account, Session classes','State machine (Idle→PIN→Menu→Dispense)','Command pattern for transactions','Decorator for logging/audit','Thread safety for concurrent access']},
+];
+
+const STORAGE_KEY = 'sd_roadmap_v1';
+
+function loadState() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }
+  catch { return {}; }
+}
+
+function saveState(s) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch {}
+}
+
+let state = loadState();
+
+function renderTrack(data, trackId, containerId) {
+  const container = document.getElementById(containerId);
+  let html = '';
+  data.forEach((ph, pi) => {
+    html += `<div class="phase">
+      <div class="phase-hdr">
+        <span class="phase-num badge ${ph.color}">${ph.phase}</span>
+        <span class="phase-title">${ph.label}</span>
+        <div class="phase-line"></div>
+      </div>
+      <div class="cards-grid">`;
+    ph.topics.forEach((t, ti) => {
+      const key = `${trackId}_${pi}_${ti}`;
+      const done = !!state[key];
+      html += `<div class="topic-card${done?' done':''}" onclick="toggleTopic('${key}',this)">
+        <div class="card-top">
+          <div class="card-name">${t.t}</div>
+          <div class="card-right">
+            <span class="badge ${t.tc}">${t.tag}</span>
+            <div class="check-circle"></div>
+          </div>
+        </div>
+        <div class="card-desc">${t.d}</div>
+      </div>`;
+    });
+    html += `</div></div>`;
+  });
+  container.innerHTML = html;
+}
+
+function renderProblems() {
+  const hldEl = document.getElementById('hld-problems');
+  const lldEl = document.getElementById('lld-problems');
+  hldEl.innerHTML = HLD_PROBLEMS.map(p => `
+    <div class="icard">
+      <a class="icard-q" href="https://github.com/donnemartin/system-design-primer" target="_blank">${p.q}</a>
+      <ul class="icard-pts">${p.pts.map(pt=>`<li>${pt}</li>`).join('')}</ul>
+    </div>`).join('');
+  lldEl.innerHTML = LLD_PROBLEMS.map(p => `
+    <div class="icard">
+      <a class="icard-q" href="https://refactoring.guru/design-patterns" target="_blank">${p.q}</a>
+      <ul class="icard-pts">${p.pts.map(pt=>`<li>${pt}</li>`).join('')}</ul>
+    </div>`).join('');
+}
+
+function toggleTopic(key, el) {
+  state[key] = !state[key];
+  el.classList.toggle('done', state[key]);
+  saveState(state);
+  updateProgress();
+}
+
+function countTrack(data, trackId) {
+  let total = 0, done = 0;
+  data.forEach((ph, pi) => {
+    ph.topics.forEach((_, ti) => {
+      total++;
+      if (state[`${trackId}_${pi}_${ti}`]) done++;
+    });
+  });
+  return { total, done };
+}
+
+function updateProgress() {
+  const hld = countTrack(HLD, 'hld');
+  const lld = countTrack(LLD, 'lld');
+  const totalAll = hld.total + lld.total;
+  const doneAll = hld.done + lld.done;
+
+  const hldPct = hld.total ? Math.round(hld.done / hld.total * 100) : 0;
+  const lldPct = lld.total ? Math.round(lld.done / lld.total * 100) : 0;
+  const totalPct = totalAll ? Math.round(doneAll / totalAll * 100) : 0;
+  const weeksLeft = Math.max(1, Math.round((totalAll - doneAll) / 3));
+
+  document.getElementById('ov-hld-pct').textContent = hldPct + '%';
+  document.getElementById('ov-hld-bar').style.width = hldPct + '%';
+  document.getElementById('ov-lld-pct').textContent = lldPct + '%';
+  document.getElementById('ov-lld-bar').style.width = lldPct + '%';
+  document.getElementById('ov-total').textContent = doneAll;
+  document.getElementById('ov-total-bar').style.width = totalPct + '%';
+  document.getElementById('ov-time').textContent = weeksLeft + 'w';
+  document.getElementById('ov-time-bar').style.width = Math.max(10, 100 - totalPct) + '%';
+
+  document.getElementById('hdr-hld').textContent = hldPct + '%';
+  document.getElementById('hdr-lld').textContent = lldPct + '%';
+}
+
+function showTab(name, btn) {
+  ['hld','lld','interview','resources'].forEach(t => {
+    document.getElementById('tab-'+t).style.display = t === name ? '' : 'none';
+  });
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+}
+
+renderTrack(HLD, 'hld', 'hld-phases');
+renderTrack(LLD, 'lld', 'lld-phases');
+renderProblems();
+updateProgress();
+</script>
+
+</body>
+</html>
